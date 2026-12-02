@@ -1,6 +1,22 @@
 # BW-8200C Blue Device UI
 
-This standalone interface for the BW-8200C blood recovery system opens on the blue standby screen. Download and extract the repository ZIP, then open `index.html` in a browser. All scripts, styles, and images are included for offline use. The layout scales proportionally from its 1280 × 800 design size.
+This standalone interface for the BW-8200C blood recovery system opens on the startup screen. Download and extract the repository ZIP, then open `index.html` in a browser. All scripts, styles, and images are included for offline use. The layout scales proportionally from its 1280 × 800 design size.
+
+## 下载后如何打开
+
+先解压整个 ZIP，保留目录结构。双击 `index.html` 从开机欢迎开始，点击「开机自检」，演示完成后选择「进入主界面」。
+
+双击 `screens.html` 可逐个打开全部 20 个设备页面，另有自检通过和失败两种示例状态。在 GitHub 文件列表中看到的是源文件，实际界面在解压后或通过静态服务器打开。直达入口使用 `index.html?screen=页面标识`，例如：
+
+| 页面 | 入口 |
+| --- | --- |
+| 开机欢迎 | `index.html` |
+| 待机主界面 | `index.html?screen=main` |
+| 开机恢复 | `index.html?screen=recovery` |
+| 调试参数 | `index.html?screen=debugDetail` |
+| 操作视频 | `index.html?screen=video`（播放内容由接入方提供） |
+
+从待机主界面的底栏进入各运行状态，从菜单进入设置与患者信息。开机恢复、设备调试等特殊入口可由接入方按设备状态调用。
 
 ## 本地开发
 

@@ -1,5 +1,10 @@
 # BW-8200C Blue Device UI
 
+**Linux / Qt 5 交付入口**　进入 [Qt 5 原生工程与构建说明](qt5/README.md)，使用 Qt Creator 打开 `qt5/bw8200c.pro`。下载整个仓库后，`qt5/` 可独立使用。
+
+## 网页版
+
+
 This standalone interface for the BW-8200C blood recovery system opens on the startup screen. Download and extract the repository ZIP, then open `index.html` in a browser. All scripts, styles, and images are included for offline use. The layout scales proportionally from its 1280 × 800 design size.
 
 ## 下载后如何打开

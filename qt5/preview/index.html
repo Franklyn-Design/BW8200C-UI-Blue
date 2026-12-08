@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BW-8200C · Qt 5 本地预览</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e1ebf2;color:#1c3950;font:15px system-ui,sans-serif}main{max-width:1320px;margin:auto;padding:10px 16px}header{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:3px 0 10px}header strong{margin-right:auto}select{padding:6px;color:inherit;background:white;border:1px solid #aac0d1;border-radius:6px}img{display:block;width:100%;aspect-ratio:1.6;max-height:calc(100vh - 76px);object-fit:contain;object-position:center;touch-action:none;user-select:none;outline:none}#err{color:#972d3c}
+</style><main><header><strong>BW-8200C · Qt 5 本地预览</strong><label>页面 <select id="route"></select></label><label>语言 <select id="lang"><option value="zh">中文</option><option value="en">English</option></select></label><span id="err"></span></header><img tabindex="0" alt="Qt 5 实时操作界面" draggable="false" id="frame"><input id="ime" aria-label="输入文字" style="position:fixed;left:-9999px"></main>
+<script>
+const frame=document.querySelector('#frame'),route=document.querySelector('#route'),lang=document.querySelector('#lang'),err=document.querySelector('#err');
+let pending=Promise.resolve(),imageURL='',alive=true,printId=null;
+function send(data){pending=pending.catch(()=>{}).then(async()=>{const r=await fetch('/input',{method:'POST',headers:{'Content-Type':'application/json','X-Qt-Preview':'1'},body:JSON.stringify(data)});if(!r.ok)throw Error('操作未送达')});return pending}
+function point(e){const b=frame.getBoundingClientRect(),s=Math.min(b.width/1280,b.height/800);return {x:Math.max(0,Math.min(1279,Math.round((e.clientX-b.left-(b.width-1280*s)/2)/s))),y:Math.max(0,Math.min(799,Math.round((e.clientY-b.top-(b.height-800*s)/2)/s)))}}
+let held=false;
+frame.onpointerdown=e=>{frame.focus();held=true;frame.setPointerCapture(e.pointerId);send({kind:'press',...point(e)})};
+frame.onpointermove=e=>{if(held)send({kind:'move',...point(e)})};
+frame.onpointerup=frame.onpointercancel=e=>{if(held)send({kind:'release',...point(e)});held=false};
+frame.onwheel=e=>{e.preventDefault();send({kind:'wheel',dy:e.deltaY,...point(e)})};
+frame.onkeydown=e=>{if(e.ctrlKey||e.metaKey||e.isComposing)return;if(e.key==='Process'||e.key==='Unidentified'){document.querySelector('#ime').focus();return}e.preventDefault();send({kind:'key',value:e.key})};
+frame.onpaste=e=>{e.preventDefault();send({kind:'text',value:e.clipboardData.getData('text')})};
+const ime=document.querySelector('#ime');ime.oncompositionend=e=>{send({kind:'text',value:e.data});ime.value='';frame.focus()};
+route.onchange=()=>{send({kind:'route',value:route.value});frame.focus()};
+lang.onchange=()=>{send({kind:'lang',value:lang.value});frame.focus()};
+async function next(){try{
+ const r=await fetch('/frame',{cache:'no-store'});if(!r.ok)throw Error();const b=await r.blob(),u=URL.createObjectURL(b);
+ await new Promise((yes,no)=>{frame.onload=yes;frame.onerror=no;frame.src=u});if(imageURL)URL.revokeObjectURL(imageURL);imageURL=u;
+ if(document.activeElement!==route)route.value=r.headers.get('X-Screen');if(document.activeElement!==lang)lang.value=r.headers.get('X-Lang');
+ const ticket=Number(r.headers.get('X-Print'));if(printId===null)printId=ticket;if(ticket>printId){const a=document.createElement('a');a.href='/report.pdf';a.download='BW-8200C.pdf';a.click();printId=ticket}
+ err.textContent='';
+ }catch(e){err.textContent='正在连接本机 Qt 预览…'}if(alive)setTimeout(next,document.hidden?750:100)}
+(async()=>{const data=await (await fetch('/routes')).json();for(const [id,name] of Object.entries(data))route.add(new Option(name,id));const params=new URLSearchParams(location.search);if(data[params.get('screen')])await send({kind:'route',value:params.get('screen')});if(params.has('lang'))await send({kind:'lang',value:params.get('lang')});next()})();window.onpagehide=()=>{alive=false};
+</script></html>

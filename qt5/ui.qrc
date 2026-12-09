@@ -2,6 +2,9 @@
   <qresource prefix="/">
     <file>assets/brand-icon.png</file>
     <file>assets/brand-logo.png</file>
+    <file>assets/centrifuge-cup-125.png</file>
+    <file>assets/icons/alarm-crossed.svg</file>
+    <file>qml/AlarmButton.qml</file>
     <file>assets/centrifuge-cup.webp</file>
     <file>assets/help-1.jpg</file>
     <file>assets/help-2.jpg</file>

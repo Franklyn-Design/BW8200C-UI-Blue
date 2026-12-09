@@ -20,12 +20,12 @@ Item {
             id:pipes;anchors.fill:parent;property real phase:0
             NumberAnimation on phase{from:0;to:24;duration:620;loops:Animation.Infinite;running:panel.vesselIndex>=0;paused:app.paused}
             onPhaseChanged:requestPaint()
-            Connections{target:app;onStageChanged:pipes.requestPaint()}
+            Connections{target:app;onStageChanged:pipes.requestPaint();onCupChanged:pipes.requestPaint()}
             onPaint:{
                 var g=getContext("2d");g.clearRect(0,0,width,height);
                 var k=panel.vesselIndex;if(k<0)return
-                var inletX=bowl.x+bowl.width*209/626,inletY=bowl.y+bowl.height*34/626
-                var outletX=bowl.x+bowl.width*416/626,outletY=bowl.y+bowl.height*102/626
+                var inletX=bowl.x+bowl.width*bowl.inlet.x,inletY=bowl.y+bowl.height*bowl.inlet.y
+                var outletX=bowl.x+bowl.width*bowl.outlet.x,outletY=bowl.y+bowl.height*bowl.outlet.y
                 var startX=30+317*k+28,dir=startX<inletX-24?1:-1
                 var draw=function(waste){
                     g.beginPath()
@@ -54,7 +54,15 @@ Item {
             Label{x:72;y:8;text:tr(modelData)+"   mL";size:19;font.bold:true}
             Label{x:72;y:48;text:display(readings[["feed","wash","empty"][index]]);size:32;font.bold:true}
         }}
-        Image{id:bowl;x:394;y:278;width:195;height:195;source:"../assets/centrifuge-cup.webp";fillMode:Image.PreserveAspectFit}
+        Image {
+            id: bowl; objectName:"centrifuge-cup"
+            x:394; y:278; width:195; height:195
+            // Connector centers in normalized coordinates of each square product image.
+            readonly property point inlet: cup === 125 ? Qt.point(154/470,30/470) : Qt.point(209/626,34/626)
+            readonly property point outlet: cup === 125 ? Qt.point(317/470,76/470) : Qt.point(416/626,102/626)
+            source: cup === 125 ? "../assets/centrifuge-cup-125.png" : "../assets/centrifuge-cup.webp"
+            fillMode: Image.PreserveAspectFit
+        }
         Rectangle{x:bowl.x+51;y:bowl.y+121;width:92;height:29;radius:14;color:"transparent";border.color:"#c57688";border.width:2;visible:["浓缩","回血","预充"].indexOf(stage)>=0
             SequentialAnimation on opacity{running:parent.visible;paused:app.paused;loops:Animation.Infinite;NumberAnimation{to:.2;duration:500}NumberAnimation{to:.8;duration:500}}}
         Label{x:114;y:348;text:tr("蠕动泵速")+"   mL/min";font.bold:true;size:17}

@@ -64,7 +64,17 @@ Rectangle {
     function applyMode(){mode=draftMode;log("模式切换",d.modes[mode].name);navigate("main")}
     function record(p){recordReturn=page;navigate(p)}
     function setMeasurements(values){var b=Object.assign({},readings);Object.keys(b).forEach(function(k){if(values.hasOwnProperty(k))b[k]=values[k]});readings=b}
-    function setParameters(values){var a=parameters.slice();values.slice(0,6).forEach(function(v,i){a[i]=v});parameters=a}
+    function setParameters(values) {
+        var incoming = parameters.slice()
+        values.slice(0,6).forEach(function(v,i) {
+            if (i === 5) {
+                if (v !== 125 && v !== 225) return
+                cup = v
+            }
+            incoming[i] = v
+        })
+        parameters = incoming
+    }
     function setAlarmSettings(values){var a=alarmValues.slice();values.slice(0,8).forEach(function(v,i){a[i]=v});alarmValues=a}
     function showAlarm(id){var a=d.alarms.filter(function(x){return x.id===id})[0];if(a&&!alarms.some(function(x){return x.id===id}))alarms=alarms.concat([a])}
     function clearAlarm(id){alarms=alarms.filter(function(x){return x.id!==id})}
@@ -96,7 +106,7 @@ Rectangle {
         Rectangle {
             enabled:!confirmMode;visible:page==="main"||menu.indexOf(page)>=0||page==="surgery"||page.indexOf("help")===0
             width:1280;height:138;gradient:Gradient{GradientStop{position:0;color:"#92b4d5"}GradientStop{position:1;color:"#789ec2"}}
-            Key{x:26;y:40;width:56;height:56;round:true;visible:page==="main";symbol:"bell";actionName:"alarm-open";onTapped:record("alarmLog")}
+            AlarmButton{x:26;y:40;width:56;height:56;visible:page==="main";accessibleLabel:tr("查看报警");onTapped:record("alarmLog")}
             Key{x:98;y:40;width:186;height:56;visible:page==="main";symbol:d.modes[mode].icon;horizontal:true;label:tr(d.modes[mode].name)+"  ▾";actionName:"mode-dropdown";onTapped:{draftMode=mode;dropdown=!dropdown}}
             Key{x:32;y:40;width:56;height:56;round:true;visible:page==="surgery";symbol:"back";actionName:"preset-back";onTapped:navigate("parameters")}
             Image{x:page==="surgery"?104:32;y:44;width:55;height:50;fillMode:Image.PreserveAspectFit;source:"../assets/brand-icon.png";visible:page!=="main"&&page.indexOf("help")!==0}

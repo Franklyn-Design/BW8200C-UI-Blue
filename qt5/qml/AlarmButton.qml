@@ -12,8 +12,6 @@ Item {
 
     // Keep a quick tap visible before navigating away from the button.
     property bool down: false
-    property real depth: down ? 1 : 0
-    Behavior on depth { NumberAnimation { duration: control.down ? 55 : 105; easing.type: Easing.OutCubic } }
     function activate() {
         if (!releaseFeedback.running && visible && enabled) {
             down = true
@@ -50,15 +48,14 @@ Item {
         anchors.fill: parent; radius: width/2; color: "#839db3"
     }
     Rectangle {
-        x:0; y:5*control.depth; width:parent.width; height:parent.height-5; radius:height/2
+        width:parent.width; height:parent.height-5; radius:height/2
         gradient: Gradient {
-            GradientStop { position:0; color:control.down ? "#a2bfd6" : "#ffffff" }
-            GradientStop { position:1; color:control.down ? "#d0e2ee" : "#e3effa" }
+            GradientStop { position:0; color:control.down ? "#c2d6e6" : "#ffffff" }
+            GradientStop { position:1; color:control.down ? "#a6c0d6" : "#e3effa" }
         }
         border.color:control.activeFocus ? "#2c709f" : "#99b5cb"
         Image {
             width:36; height:36; anchors.centerIn:parent
-            scale:1-.1*control.depth
             source:"../assets/icons/alarm-crossed.svg"
         }
     }
